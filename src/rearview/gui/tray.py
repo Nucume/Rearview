@@ -32,8 +32,8 @@ class Tray(QObject):
         self.menu.addSeparator()
         self.menu.addAction(QIcon.fromTheme("window"), "Open Rearview").triggered.connect(
             self.show_window)
-        self.menu.addAction(QIcon.fromTheme("folder-videos"), "Open clips folder").triggered.connect(
-            backend.openFolder)
+        self.menu.addAction(QIcon.fromTheme("folder-videos"),
+                            "Open clips folder").triggered.connect(backend.openFolder)
         self.menu.addSeparator()
         self.menu.addAction(QIcon.fromTheme("application-exit"), "Quit Rearview").triggered.connect(
             backend.quitAll)

@@ -105,7 +105,8 @@ class GlobalShortcuts:
                                   f"member='Response',path='{path}'")
         options = {**options, "handle_token": Variant("s", token)}
         try:
-            await call(self.bus, PORTAL, PORTAL_PATH, SHORTCUTS, member, signature, [*args, options])
+            await call(self.bus, PORTAL, PORTAL_PATH, SHORTCUTS, member, signature,
+                       [*args, options])
             code, results = await asyncio.wait_for(future, timeout)
         finally:
             self._pending.pop(path, None)
