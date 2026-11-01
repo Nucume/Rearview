@@ -12,6 +12,14 @@ native Qt Quick window with a tray icon.
 
 > **Status:** early development (0.1). Expect rough edges.
 
+![The Clips page: a list of saved replays, a preview and the Share box](docs/screenshots/clips.png)
+
+| Replay | Share menu (KDE Plasma) | Settings |
+| --- | --- | --- |
+| ![Replay page with the buffer and save buttons](docs/screenshots/replay.png) | ![KDE share menu with KDE Connect, Bluetooth, email and more](docs/screenshots/share.png) | ![Capture settings](docs/screenshots/settings.png) |
+
+<sub>Shown with KDE Plasma's Breeze Dark theme and demo clips.</sub>
+
 ## How it works
 
 ```
