@@ -92,7 +92,13 @@ class GlobalShortcuts:
         try:
             await call(self.bus, PORTAL, PORTAL_PATH, REGISTRY, "Register", "sa{sv}", [APP_ID, {}])
         except CallError as exc:
-            log.debug("host app registry not available: %s", exc)
+            # Without this the portal files the shortcuts under whichever app
+            # launched the daemon (Konsole, an IDE...). Older portals lack the
+            # Registry; newer ones refuse when the .desktop file is not installed.
+            log.warning("could not register %s with the portal (%s); global shortcuts "
+                        "may show up under the app that started Rearview. Install "
+                        "%s.desktop into an applications directory to fix this.",
+                        APP_ID, exc, APP_ID)
 
     async def _request(self, member: str, signature: str, args: list, options: dict,
                        timeout: float = 30) -> dict:

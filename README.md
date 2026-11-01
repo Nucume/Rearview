@@ -52,6 +52,16 @@ PYTHONPATH=src python -m rearview          # opens the window and starts the dae
 Use the distribution's `pyside6` rather than the pip wheel: only the system Qt
 picks up the Breeze style and Plasma integration.
 
+The Global Shortcuts portal identifies apps by their `.desktop` file. Without
+one installed, Plasma files Rearview's shortcuts under whatever started the
+daemon (your terminal or IDE), so when running from source install it once:
+
+```sh
+install -Dm644 data/io.github.nucume.Rearview.desktop ~/.local/share/applications/io.github.nucume.Rearview.desktop
+```
+
+Remove that copy again if you later install the package.
+
 ## Install
 
 - **Arch / CachyOS:** `cd packaging/arch && makepkg -si` builds a package from your checkout.
