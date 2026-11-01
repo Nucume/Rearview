@@ -56,10 +56,11 @@ class OutputConfig:
 class HotkeyConfig:
     # Suggestions handed to the desktop's Global Shortcuts portal. The desktop
     # has the final say, and users change them in its own settings.
-    save_30: str = "F9"
-    save_60: str = "F10"
-    save_full: str = "F11"
-    toggle_pause: str = "CTRL+F12"
+    # Ctrl+Shift keeps them clear of games that use the bare F keys.
+    save_30: str = "CTRL+SHIFT+F9"
+    save_60: str = "CTRL+SHIFT+F10"
+    save_full: str = "CTRL+SHIFT+F11"
+    toggle_pause: str = "CTRL+SHIFT+F12"
 
 
 @dataclass

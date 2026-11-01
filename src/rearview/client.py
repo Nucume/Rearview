@@ -2,7 +2,7 @@
 """One-shot calls to the daemon, used by `rearview save` and friends.
 
 These are what users bind to keys on desktops without the GlobalShortcuts
-portal, e.g. in Hyprland: bind = , F9, exec, rearview save 30
+portal, e.g. in Hyprland: bind = CTRL SHIFT, F9, exec, rearview save 30
 """
 
 from __future__ import annotations

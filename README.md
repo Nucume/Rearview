@@ -68,15 +68,15 @@ desktop asks once to approve them; on KDE Plasma you change them in
 
 | Action | Suggested key | Command |
 | --- | --- | --- |
-| Save last 30 s | F9 | `rearview save 30` |
-| Save last 1 min | F10 | `rearview save 60` |
-| Save whole buffer | F11 | `rearview save full` |
-| Pause or resume | Ctrl+F12 | `rearview toggle-pause` |
+| Save last 30 s | Ctrl+Shift+F9 | `rearview save 30` |
+| Save last 1 min | Ctrl+Shift+F10 | `rearview save 60` |
+| Save whole buffer | Ctrl+Shift+F11 | `rearview save full` |
+| Pause or resume | Ctrl+Shift+F12 | `rearview toggle-pause` |
 
 On compositors without the portal, bind the commands yourself, for example in Hyprland:
 
 ```
-bind = , F9, exec, rearview save 30
+bind = CTRL SHIFT, F9, exec, rearview save 30
 ```
 
 ## Configuration
