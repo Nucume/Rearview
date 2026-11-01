@@ -6,6 +6,7 @@ Handles the same save signals, writes a dummy file into -o and runs the -sc
 hook like the real program. Environment knobs:
   FAKE_GSR_READY  path to touch once signal handlers are installed
   FAKE_GSR_FAIL   exit immediately with an error message
+  FAKE_GSR_NAME   use this file name for every save, like two real saves in one second
 """
 
 import os
@@ -29,8 +30,9 @@ def main() -> None:
     def save(signum, _frame):
         nonlocal count
         count += 1
-        path = out / f"Replay_{count}_sig{signum}.mp4"
-        path.write_bytes(b"not really a video")
+        name = os.environ.get("FAKE_GSR_NAME") or f"Replay_{count}_sig{signum}.mp4"
+        path = out / name
+        path.write_bytes(f"clip {count}".encode())
         if script:
             subprocess.run([script, str(path), "replay"], check=False)
 

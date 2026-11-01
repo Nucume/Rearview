@@ -41,7 +41,7 @@ def test_build_command_audio_and_hook(tmp_path):
     assert cmd[cmd.index("-w") + 1] == "screen"
     assert cmd[cmd.index("-a") + 1] == "default_output|default_input"
     assert cmd[cmd.index("-sc") + 1] == str(tmp_path / "hook.sh")
-    assert cmd[cmd.index("-o") + 1] == str(tmp_path / "clips")
+    assert cmd[cmd.index("-o") + 1] == str(tmp_path / "clips" / ".saving")
 
     cfg.capture.microphone = False
     assert build_command(cfg, tmp_path / "h", "gsr")[-1] == "default_output"
@@ -72,6 +72,33 @@ def test_save_signal_reports_saved_clip(tmp_path):
     assert Path(first).exists()
     assert first.endswith(f"sig{int(signal.SIGRTMIN) + 2}.mp4")
     assert second.endswith(f"sig{int(signal.SIGUSR1)}.mp4")
+
+
+def test_saves_with_the_same_name_are_kept(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_GSR_NAME", "Replay_2026-11-01_23-50-08.mp4")
+
+    async def scenario():
+        saved: list[str] = []
+        rec = Recorder(make_cfg(tmp_path), binary=str(FAKE), runtime_dir=tmp_path / "run",
+                       on_saved=lambda p, k: saved.append(p))
+        await rec.start()
+        await wait_for((tmp_path / "ready").exists)
+        for expected in (1, 2, 3):
+            assert rec.save("30")
+            await wait_for(lambda n=expected: len(saved) == n)
+        await rec.close()
+        return saved
+
+    saved = asyncio.run(scenario())
+    clips = tmp_path / "clips"
+    assert [Path(p).name for p in saved] == [
+        "Replay_2026-11-01_23-50-08.mp4",
+        "Replay_2026-11-01_23-50-08_2.mp4",
+        "Replay_2026-11-01_23-50-08_3.mp4",
+    ]
+    assert [Path(p).parent for p in saved] == [clips] * 3
+    assert [Path(p).read_text() for p in saved] == ["clip 1", "clip 2", "clip 3"]
+    assert not any((clips / ".saving").iterdir())
 
 
 def test_save_refused_when_not_recording(tmp_path):
