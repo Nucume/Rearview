@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nucume.Rearview</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Rearview</name>
+  <summary>Instant replay for Linux games and desktops</summary>
+  <description>
+    <p>
+      Rearview keeps the last few minutes of your screen in memory, so when something
+      funny or impressive happens you press a shortcut and keep it. It is built on
+      GPU Screen Recorder, so the recording runs on your graphics card and costs
+      almost no performance.
+    </p>
+    <ul>
+      <li>Save the last 30 seconds, minute or whole buffer with global shortcuts</li>
+      <li>Browse and preview your clips</li>
+      <li>Shrink a clip to fit Discord's upload limit and paste it into any chat</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.nucume.Rearview.desktop</launchable>
+  <url type="homepage">https://github.com/Nucume/RearviewPR</url>
+  <developer id="io.github.nucume">
+    <name>Nucume</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-01">
+      <description>
+        <p>First development version.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <!-- A rear-view mirror with a recording light. Placeholder icon. -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#232629"/>
+  <rect x="29" y="40" width="6" height="12" rx="3" fill="#7f8c8d"/>
+  <rect x="8" y="18" width="48" height="26" rx="13" fill="#3daee9"/>
+  <rect x="12" y="22" width="40" height="18" rx="9" fill="#cdeefc"/>
+  <path d="M19 37 L29 25" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+  <path d="M25 38 L32 30" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="44" cy="31" r="4.5" fill="#da4453"/>
+</svg>

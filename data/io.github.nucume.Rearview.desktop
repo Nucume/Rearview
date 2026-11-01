@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Rearview
+GenericName=Instant Replay
+Comment=Keep the last minutes of your game and save the good moments
+Exec=rearview
+Icon=io.github.nucume.Rearview
+Terminal=false
+Categories=AudioVideo;Video;Recorder;Game;
+Keywords=replay;clip;record;shadowplay;screen;game;discord;
+StartupWMClass=rearview
+SingleMainWindow=true

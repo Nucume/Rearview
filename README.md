@@ -1,0 +1,104 @@
+# Rearview
+
+Instant replay for Linux. Rearview keeps the last few minutes of your screen in
+memory, and when something funny happens you press a shortcut and keep it,
+like ShadowPlay on Windows.
+
+The recording itself is done by
+[GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/) on your
+graphics card, so it costs almost no performance. Rearview adds the parts around it:
+global shortcuts, notifications, a clip browser and Discord-friendly sharing, in a
+native Qt Quick window with a tray icon.
+
+> **Status:** early development (0.1). Expect rough edges.
+
+## How it works
+
+```
+ hotkey (portal) ─┐
+ rearview save ───┼─► rearview daemon ──signals──► gpu-screen-recorder (replay buffer in RAM)
+ window / tray ───┘        ▲  D-Bus                        │
+                           └──── "saved <path>" ◄──────────┘ (-sc hook)
+```
+
+- **`rearview daemon`** runs in the background, starts GPU Screen Recorder in
+  replay mode and owns the shortcuts and notifications. It exports
+  `io.github.nucume.Rearview` on the session bus.
+- **`rearview`** opens the window and tray icon. It is only a client: closing it
+  keeps the replay buffer running.
+- **Sharing** never posts anything. *Copy file* puts the clip on the clipboard;
+  *Copy and open Discord* also opens the Discord app on a channel you saved. You
+  paste and press Enter yourself, so there is no Discord login, bot or webhook.
+  Clips over the size limit are re-encoded with ffmpeg first (20 MB for free
+  accounts, 50 MB for Nitro Basic).
+
+## Requirements
+
+- Linux with Wayland or X11
+- [GPU Screen Recorder](https://git.dec05eba.com/gpu-screen-recorder/about/)
+  (`gpu-screen-recorder` on Arch/CachyOS)
+- Python 3.11+, PySide6 with Qt Multimedia, [dbus-fast](https://github.com/Bluetooth-Devices/dbus-fast)
+- ffmpeg, for compressing clips
+- xdg-desktop-portal with GlobalShortcuts support for hotkeys (KDE Plasma 6, recent GNOME)
+
+## Run from source (Arch / CachyOS)
+
+```sh
+sudo pacman -S --needed python pyside6 qt6-multimedia python-dbus-fast gpu-screen-recorder ffmpeg
+git clone https://github.com/Nucume/RearviewPR.git && cd RearviewPR
+PYTHONPATH=src python -m rearview          # opens the window and starts the daemon
+```
+
+Use the distribution's `pyside6` rather than the pip wheel: only the system Qt
+picks up the Breeze style and Plasma integration.
+
+## Install
+
+- **Arch / CachyOS:** `cd packaging/arch && makepkg -si` builds a package from your checkout.
+  Then optionally `systemctl --user enable --now rearview.service` to start the
+  replay buffer with your session.
+- **AppImage:** `packaging/appimage/build-appimage.sh` (draft). GPU Screen Recorder
+  still has to be installed from your distribution.
+
+## Shortcuts
+
+Rearview registers these through the desktop's Global Shortcuts portal. Your
+desktop asks once to approve them; on KDE Plasma you change them in
+*System Settings → Keyboard → Shortcuts*.
+
+| Action | Suggested key | Command |
+| --- | --- | --- |
+| Save last 30 s | F9 | `rearview save 30` |
+| Save last 1 min | F10 | `rearview save 60` |
+| Save whole buffer | F11 | `rearview save full` |
+| Pause or resume | Ctrl+F12 | `rearview toggle-pause` |
+
+On compositors without the portal, bind the commands yourself, for example in Hyprland:
+
+```
+bind = , F9, exec, rearview save 30
+```
+
+## Configuration
+
+Settings live in `~/.config/rearview/config.toml` and are editable in the
+window. Clips go to `~/Videos/Rearview` by default.
+
+## Development
+
+```sh
+PYTHONPATH=src python -m pytest -q   # uses a fake gpu-screen-recorder
+ruff check src tests
+```
+
+## Roadmap
+
+- [ ] Test the window, tray and portal shortcuts on Plasma and GNOME
+- [ ] Trim clips before sharing
+- [ ] Auto-save on loud moments (mic or game audio spike)
+- [ ] Thumbnails in the clip list
+- [ ] AUR package and a tested AppImage
+
+## Licence
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).

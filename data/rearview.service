@@ -1,0 +1,14 @@
+[Unit]
+Description=Rearview instant replay buffer
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=io.github.nucume.Rearview
+ExecStart=/usr/bin/rearview daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

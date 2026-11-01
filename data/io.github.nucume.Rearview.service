@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=io.github.nucume.Rearview
+Exec=/usr/bin/rearview daemon
+SystemdService=rearview.service

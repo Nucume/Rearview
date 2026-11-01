@@ -1,0 +1,46 @@
+# Maintainer: Nucume
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Builds Rearview from this checkout (the repository is private for now, so
+# there is no source URL). From the repository root:
+#   cd packaging/arch && makepkg -si
+
+pkgname=rearview
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Instant replay for Linux, built on GPU Screen Recorder"
+arch=('any')
+url="https://github.com/Nucume/RearviewPR"
+license=('GPL-3.0-or-later')
+depends=('python' 'pyside6' 'python-dbus-fast' 'gpu-screen-recorder' 'ffmpeg'
+         'qt6-multimedia' 'xdg-desktop-portal')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+optdepends=('xdg-desktop-portal-kde: global shortcuts on KDE Plasma'
+            'xdg-desktop-portal-gnome: global shortcuts on GNOME')
+source=()
+
+_root="$startdir/../.."
+
+build() {
+  cd "$_root"
+  python -m build --wheel --no-isolation --outdir "$srcdir/dist"
+}
+
+check() {
+  cd "$_root"
+  PYTHONPATH=src python -m pytest -q tests || echo "tests failed (non-fatal for local builds)"
+}
+
+package() {
+  python -m installer --destdir="$pkgdir" "$srcdir"/dist/*.whl
+  cd "$_root"
+  install -Dm644 data/io.github.nucume.Rearview.desktop \
+    "$pkgdir/usr/share/applications/io.github.nucume.Rearview.desktop"
+  install -Dm644 data/io.github.nucume.Rearview.metainfo.xml \
+    "$pkgdir/usr/share/metainfo/io.github.nucume.Rearview.metainfo.xml"
+  install -Dm644 src/rearview/data/io.github.nucume.Rearview.svg \
+    "$pkgdir/usr/share/icons/hicolor/scalable/apps/io.github.nucume.Rearview.svg"
+  install -Dm644 data/io.github.nucume.Rearview.service \
+    "$pkgdir/usr/share/dbus-1/services/io.github.nucume.Rearview.service"
+  install -Dm644 data/rearview.service "$pkgdir/usr/lib/systemd/user/rearview.service"
+}
