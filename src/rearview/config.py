@@ -67,8 +67,6 @@ class HotkeyConfig:
 class ShareConfig:
     # 0 means "copy the original file"
     default_target_mb: int = 20
-    # Each entry is "Name|https://discord.com/channels/<server>/<channel>"
-    channels: list[str] = field(default_factory=list)
     delete_compressed_after_hours: int = 24
 
 

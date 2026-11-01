@@ -13,8 +13,7 @@ def test_roundtrip(tmp_path):
     cfg = Config()
     cfg.capture.fps = 144
     cfg.capture.microphone = False
-    cfg.output.directory = '~/Videos/My "clips"'
-    cfg.share.channels = ["Funny|https://discord.com/channels/1/2", "Ünïcode|x"]
+    cfg.output.directory = '~/Videos/Ünïcode "clips"'
     cfg.save(path)
     loaded = Config.load(path)
     assert loaded == cfg

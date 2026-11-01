@@ -7,24 +7,6 @@ import pytest
 from rearview import share
 
 
-def test_discord_app_url():
-    assert (share.discord_app_url("https://discord.com/channels/123/456")
-            == "discord://-/channels/123/456")
-    assert (share.discord_app_url("https://canary.discord.com/channels/@me/42/99")
-            == "discord://-/channels/@me/42")
-    assert share.discord_app_url("") == "discord://"
-    assert share.discord_app_url("https://example.com") == "discord://"
-
-
-def test_channel_entries():
-    assert share.parse_channel("Funny|https://discord.com/channels/1/2") == (
-        "Funny", "https://discord.com/channels/1/2")
-    assert share.parse_channel("https://discord.com/channels/1/2")[1] == (
-        "https://discord.com/channels/1/2")
-    assert share.is_channel_link(" https://discordapp.com/channels/1/2/ ")
-    assert not share.is_channel_link("https://discord.gg/invite")
-
-
 def test_small_file_is_used_as_is(tmp_path):
     clip = tmp_path / "clip.mp4"
     clip.write_bytes(b"x" * 1000)

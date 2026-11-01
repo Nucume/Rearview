@@ -26,11 +26,12 @@ native Qt Quick window with a tray icon.
   `io.github.nucume.Rearview` on the session bus.
 - **`rearview`** opens the window and tray icon. It is only a client: closing it
   keeps the replay buffer running.
-- **Sharing** never posts anything. *Copy file* puts the clip on the clipboard;
-  *Copy and open Discord* also opens the Discord app on a channel you saved. You
-  paste and press Enter yourself, so there is no Discord login, bot or webhook.
-  Clips over the size limit are re-encoded with ffmpeg first (20 MB for free
-  accounts, 50 MB for Nitro Basic).
+- **Sharing** never posts anything. *Copy and open Discord* puts the clip on the
+  clipboard and brings up the Discord app; you paste and press Enter yourself, so
+  there is no Discord login, bot or webhook. *Copy file* only copies, *Open with…*
+  asks the desktop for an app, and on KDE Plasma *Share…* opens the system share
+  menu (KDE Connect, Bluetooth, email, Nextcloud…). Clips over the chosen size are
+  re-encoded with ffmpeg first (20 MB for free accounts, 50 MB for Nitro Basic).
 
 ## Requirements
 

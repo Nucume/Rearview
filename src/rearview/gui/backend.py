@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import subprocess
 import sys
 import threading
@@ -24,7 +25,7 @@ from PySide6.QtCore import (
     Signal,
     Slot,
 )
-from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage
+from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage, QDBusUnixFileDescriptor
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
 from .. import share
@@ -63,7 +64,8 @@ class Backend(QObject):
     trayChanged = Signal()
     message = Signal(str, str)  # kind ("positive", "error", "info"), text
     showClipRequested = Signal(str)
-    _shareDone = Signal(bool, str, str)  # ok, result or error, json options
+    shareReady = Signal(str)  # file URL for the desktop's share menu
+    _shareDone = Signal(bool, str, str)  # ok, result or error, action
 
     def __init__(self) -> None:
         super().__init__()
@@ -221,12 +223,7 @@ class Backend(QObject):
     def _get_config(self) -> dict:
         return self._config.to_dict()
 
-    def _get_channels(self) -> list:
-        return [{"name": n, "link": link}
-                for n, link in map(share.parse_channel, self._config.share.channels)]
-
     config = Property("QVariantMap", _get_config, notify=configChanged)
-    channels = Property("QVariantList", _get_channels, notify=configChanged)
 
     @Slot(str, str, "QVariant")
     def setSetting(self, section: str, key: str, value) -> None:
@@ -253,22 +250,6 @@ class Backend(QObject):
     def setOutputDir(self, url: QUrl) -> None:
         if url.isLocalFile():
             self.setSetting("output", "directory", url.toLocalFile())
-
-    @Slot(str, str)
-    def addChannel(self, name: str, link: str) -> None:
-        link = link.strip()
-        if not share.is_channel_link(link):
-            self.message.emit("error", "That is not a Discord channel link. In Discord, "
-                                       "right-click a channel and choose Copy Link.")
-            return
-        self._config.share.channels.append(f"{name.strip() or 'Channel'}|{link}")
-        self._save_config(restart=False)
-
-    @Slot(int)
-    def removeChannel(self, index: int) -> None:
-        if 0 <= index < len(self._config.share.channels):
-            del self._config.share.channels[index]
-            self._save_config(restart=False)
 
     def _save_config(self, restart: bool) -> None:
         self._config.save()
@@ -315,6 +296,10 @@ class Backend(QObject):
             self.message.emit("error", f"Could not move {Path(path).name} to the trash.")
         self.refreshClips()
 
+    @Slot(str, str)
+    def showMessage(self, kind: str, text: str) -> None:
+        self.message.emit(kind, text)
+
     @Slot(str)
     def requestShowClip(self, path: str) -> None:
         self.refreshClips()
@@ -329,40 +314,72 @@ class Backend(QObject):
 
     @Slot(str, int)
     def copyFile(self, path: str, target_mb: int) -> None:
-        self._share(path, target_mb, open_link=None)
+        self._share(path, target_mb, "copy")
 
-    @Slot(str, int, str)
-    def copyAndOpenDiscord(self, path: str, target_mb: int, channel_link: str) -> None:
-        self._share(path, target_mb, open_link=share.discord_app_url(channel_link))
+    @Slot(str, int)
+    def copyAndOpenDiscord(self, path: str, target_mb: int) -> None:
+        self._share(path, target_mb, "discord")
 
-    def _share(self, path: str, target_mb: int, open_link: str | None) -> None:
+    @Slot(str, int)
+    def openWith(self, path: str, target_mb: int) -> None:
+        self._share(path, target_mb, "open-with")
+
+    @Slot(str, int)
+    def shareWith(self, path: str, target_mb: int) -> None:
+        """Size-fit, then let QML show the desktop's share menu via shareReady."""
+        self._share(path, target_mb, "share")
+
+    def _share(self, path: str, target_mb: int, action: str) -> None:
         if self._busy:
             return
         needs_work = bool(target_mb) and Path(path).stat().st_size > target_mb * share.MIB
         self._set_busy(True, f"Compressing to {target_mb} MB…" if needs_work else "")
-        options = json.dumps({"open": open_link})
 
         def work() -> None:
             try:
                 out = share.prepare(Path(path), target_mb or None)
-                self._shareDone.emit(True, str(out), options)
+                self._shareDone.emit(True, str(out), action)
             except (share.ShareError, OSError) as exc:
-                self._shareDone.emit(False, str(exc), options)
+                self._shareDone.emit(False, str(exc), action)
 
         threading.Thread(target=work, daemon=True).start()
 
-    def _on_share_done(self, ok: bool, result: str, options: str) -> None:
+    def _on_share_done(self, ok: bool, result: str, action: str) -> None:
         self._set_busy(False)
         if not ok:
             self.message.emit("error", result)
             return
-        self._copy_to_clipboard(Path(result))
-        link = json.loads(options)["open"]
-        if link:
-            QDesktopServices.openUrl(QUrl(link))
-            self.message.emit("positive", "Copied. In Discord, press Ctrl+V and then Enter.")
+        path = Path(result)
+        if action == "open-with":
+            self._open_with(path)
+        elif action == "share":
+            self.shareReady.emit(QUrl.fromLocalFile(str(path)).toString())
         else:
-            self.message.emit("positive", "Copied. Paste it anywhere with Ctrl+V.")
+            self._copy_to_clipboard(path)
+            if action == "discord":
+                QDesktopServices.openUrl(QUrl(share.DISCORD_URL))
+                self.message.emit("positive", "Copied. In Discord, press Ctrl+V and then Enter.")
+            else:
+                self.message.emit("positive", "Copied. Paste it anywhere with Ctrl+V.")
+
+    def _open_with(self, path: Path) -> None:
+        """Ask the desktop to show its app chooser (OpenURI portal, ask=true)."""
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_CLOEXEC)
+        except OSError as exc:
+            self.message.emit("error", f"Could not open {path.name}: {exc.strerror}")
+            return
+        try:
+            msg = QDBusMessage.createMethodCall("org.freedesktop.portal.Desktop",
+                                                "/org/freedesktop/portal/desktop",
+                                                "org.freedesktop.portal.OpenURI", "OpenFile")
+            msg.setArguments(["", QDBusUnixFileDescriptor(fd), {"ask": True}])
+            reply = self._bus.call(msg, QDBus.CallMode.Block, 5000)
+        finally:
+            os.close(fd)  # QDBusUnixFileDescriptor keeps its own duplicate
+        if reply.type() == QDBusMessage.MessageType.ErrorMessage:
+            log.warning("OpenFile portal failed: %s %s", reply.errorName(), reply.errorMessage())
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def _copy_to_clipboard(self, path: Path) -> None:
         url = QUrl.fromLocalFile(str(path))

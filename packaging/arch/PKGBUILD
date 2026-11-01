@@ -16,7 +16,8 @@ depends=('python' 'pyside6' 'python-dbus-fast' 'gpu-screen-recorder' 'ffmpeg'
          'qt6-multimedia' 'xdg-desktop-portal')
 makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 optdepends=('xdg-desktop-portal-kde: global shortcuts on KDE Plasma'
-            'xdg-desktop-portal-gnome: global shortcuts on GNOME')
+            'xdg-desktop-portal-gnome: global shortcuts on GNOME'
+            'purpose: the Share menu (KDE Connect, Bluetooth, email...)')
 source=()
 
 _root="$startdir/../.."

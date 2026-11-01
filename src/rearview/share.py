@@ -1,14 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Preparing clips for Discord: size-fitting with ffmpeg and channel links.
+"""Preparing clips for sharing: size-fitting with ffmpeg.
 
 Rearview never posts anything itself. It copies the (optionally compressed)
-file to the clipboard and can open a Discord channel; the user pastes and
+file to the clipboard and can open the Discord app; the user pastes and
 presses Enter. No Discord account, bot or webhook is involved.
 """
 
 from __future__ import annotations
 
-import re
 import shutil
 import subprocess
 import time
@@ -18,6 +17,9 @@ from .config import cache_dir
 
 MIB = 1024 * 1024
 
+# Opens (or raises) the Discord desktop app; Vesktop handles it too.
+DISCORD_URL = "discord://"
+
 # Preferred first. h264_nvenc is listed by ffmpeg builds even without an
 # NVIDIA GPU, so failures fall through to the next encoder.
 _ENCODERS: dict[str, list[str]] = {
@@ -26,39 +28,8 @@ _ENCODERS: dict[str, list[str]] = {
     "libopenh264": [],
 }
 
-_CHANNEL_LINK = re.compile(
-    r"^https?://(?:(?:ptb|canary)\.)?discord(?:app)?\.com/channels/(@me|\d+)/(\d+)(?:/\d+)?/?$"
-)
-
-
 class ShareError(Exception):
     pass
-
-
-# -- Discord links ---------------------------------------------------------
-
-def is_channel_link(url: str) -> bool:
-    return bool(_CHANNEL_LINK.match(url.strip()))
-
-
-def discord_app_url(channel_link: str = "") -> str:
-    """Turn a channel link into a discord:// URL that the desktop app opens.
-
-    Untested assumption: Discord's Linux client handles discord://-/channels/<server>/<channel>
-    like it does on other platforms. Falls back to just opening the app.
-    """
-    match = _CHANNEL_LINK.match(channel_link.strip()) if channel_link else None
-    if not match:
-        return "discord://"
-    return f"discord://-/channels/{match.group(1)}/{match.group(2)}"
-
-
-def parse_channel(entry: str) -> tuple[str, str]:
-    """Config entries are "Name|link". Returns (name, link)."""
-    name, sep, link = entry.partition("|")
-    if not sep:
-        return entry, entry
-    return name.strip() or link.strip(), link.strip()
 
 
 # -- compression -----------------------------------------------------------

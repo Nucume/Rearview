@@ -12,8 +12,8 @@ Licence: GPL-3.0-or-later; every source file starts with an SPDX header.
   `shortcuts.py` uses the GlobalShortcuts portal; `notify.py` sends notifications.
 - `src/rearview/gui/` – thin Qt Quick client. `backend.py` is the QML-facing
   object and talks to the daemon with QtDBus; QML lives in `gui/qml/`.
-- `src/rearview/share.py` – ffmpeg size-fitting and Discord channel links.
-  Rearview never posts to Discord: it copies the file and opens the channel.
+- `src/rearview/share.py` – ffmpeg size-fitting for sharing.
+  Rearview never posts to Discord: it copies the file and opens the Discord app.
 - `data/` – desktop file, AppStream metadata, D-Bus activation and systemd user unit.
 - `packaging/` – PKGBUILD (builds from the checkout) and an AppImage script.
 

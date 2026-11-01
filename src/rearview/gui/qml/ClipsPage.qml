@@ -19,6 +19,20 @@ Page {
         }
     }
 
+    readonly property int sizeMb: sizeGroup.checkedButton ? sizeGroup.checkedButton.mb : 0
+
+    Loader {
+        id: shareDialog
+        source: "ShareDialog.qml"
+    }
+
+    Connections {
+        target: backend
+        function onShareReady(url) {
+            shareDialog.item.openFor(url)
+        }
+    }
+
     function formatTime(ms) {
         const s = Math.floor(ms / 1000)
         return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
@@ -199,41 +213,28 @@ Page {
                     }
 
                     GroupBox {
-                        title: qsTr("Share to Discord")
+                        title: qsTr("Share")
                         Layout.fillWidth: true
 
                         ColumnLayout {
                             anchors.fill: parent
                             spacing: 10
 
-                            GridLayout {
-                                columns: 2
-                                columnSpacing: 12
-                                rowSpacing: 8
-
-                                Label { text: qsTr("Open in:"); Layout.alignment: Qt.AlignRight }
-                                ComboBox {
-                                    id: channelBox
-                                    Layout.preferredWidth: 240
-                                    model: [qsTr("Discord app")].concat(backend.channels.map(c => c.name))
-                                }
-
-                                Label { text: qsTr("Size:"); Layout.alignment: Qt.AlignRight }
-                                RowLayout {
-                                    ButtonGroup { id: sizeGroup }
-                                    Repeater {
-                                        model: [
-                                            { label: qsTr("Original"), mb: 0 },
-                                            { label: qsTr("50 MB"), mb: 50 },
-                                            { label: qsTr("20 MB"), mb: 20 }
-                                        ]
-                                        delegate: RadioButton {
-                                            required property var modelData
-                                            readonly property int mb: modelData.mb
-                                            text: modelData.label
-                                            ButtonGroup.group: sizeGroup
-                                            checked: modelData.mb === backend.config.share.default_target_mb
-                                        }
+                            RowLayout {
+                                Label { text: qsTr("Size:") }
+                                ButtonGroup { id: sizeGroup }
+                                Repeater {
+                                    model: [
+                                        { label: qsTr("Original"), mb: 0 },
+                                        { label: qsTr("50 MB"), mb: 50 },
+                                        { label: qsTr("20 MB"), mb: 20 }
+                                    ]
+                                    delegate: RadioButton {
+                                        required property var modelData
+                                        readonly property int mb: modelData.mb
+                                        text: modelData.label
+                                        ButtonGroup.group: sizeGroup
+                                        checked: modelData.mb === backend.config.share.default_target_mb
                                     }
                                 }
                             }
@@ -242,39 +243,50 @@ Page {
                                 Layout.fillWidth: true
                                 wrapMode: Text.Wrap
                                 opacity: 0.7
-                                text: qsTr("Nothing is sent. Paste into the chat and press Enter yourself. "
-                                           + "Free accounts can upload 20 MB, Nitro Basic 50 MB.")
+                                text: qsTr("Nothing is sent for you: paste into Discord and press Enter yourself. "
+                                           + "Clips over the size are re-encoded first.")
                             }
 
                             RowLayout {
-                                Layout.fillWidth: true
+                                visible: backend.busy
                                 BusyIndicator {
                                     running: backend.busy
-                                    visible: backend.busy
                                     implicitWidth: 28
                                     implicitHeight: 28
                                 }
-                                Label {
-                                    text: backend.busyText
-                                    visible: backend.busy
-                                }
-                                Item { Layout.fillWidth: true }
-                                Button {
-                                    text: qsTr("Copy file")
-                                    icon.name: "edit-copy"
-                                    enabled: !backend.busy
-                                    onClicked: backend.copyFile(page.clip.path,
-                                                                sizeGroup.checkedButton ? sizeGroup.checkedButton.mb : 0)
-                                }
+                                Label { text: backend.busyText }
+                            }
+
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 8
+
                                 Button {
                                     text: qsTr("Copy and open Discord")
                                     icon.name: "document-send"
                                     highlighted: true
                                     enabled: !backend.busy
-                                    onClicked: backend.copyAndOpenDiscord(
-                                        page.clip.path,
-                                        sizeGroup.checkedButton ? sizeGroup.checkedButton.mb : 0,
-                                        channelBox.currentIndex > 0 ? backend.channels[channelBox.currentIndex - 1].link : "")
+                                    onClicked: backend.copyAndOpenDiscord(page.clip.path, page.sizeMb)
+                                }
+                                Button {
+                                    text: qsTr("Copy file")
+                                    icon.name: "edit-copy"
+                                    enabled: !backend.busy
+                                    onClicked: backend.copyFile(page.clip.path, page.sizeMb)
+                                }
+                                Button {
+                                    text: qsTr("Open with…")
+                                    icon.name: "document-open"
+                                    enabled: !backend.busy
+                                    onClicked: backend.openWith(page.clip.path, page.sizeMb)
+                                }
+                                Button {
+                                    // Only where KDE's Purpose framework is installed.
+                                    visible: shareDialog.status === Loader.Ready
+                                    text: qsTr("Share…")
+                                    icon.name: "document-share"
+                                    enabled: !backend.busy
+                                    onClicked: backend.shareWith(page.clip.path, page.sizeMb)
                                 }
                             }
                         }

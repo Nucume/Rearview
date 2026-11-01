@@ -29,7 +29,7 @@ Page {
             Layout.fillWidth: true
             TabButton { text: qsTr("Capture") }
             TabButton { text: qsTr("Shortcuts") }
-            TabButton { text: qsTr("Discord") }
+            TabButton { text: qsTr("Sharing") }
         }
 
         StackLayout {
@@ -205,13 +205,13 @@ Page {
                 }
             }
 
-            // -- Discord ------------------------------------------------
+            // -- Sharing ------------------------------------------------
             ScrollView {
-                id: discordScroll
+                id: sharingScroll
                 contentWidth: availableWidth
 
                 ColumnLayout {
-                    width: Math.min(discordScroll.availableWidth - 48, 680)
+                    width: Math.min(sharingScroll.availableWidth - 48, 680)
                     x: 24
                     y: 24
                     spacing: 12
@@ -219,63 +219,10 @@ Page {
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.Wrap
-                        text: qsTr("Rearview copies the clip and can open a Discord channel for you. "
-                                   + "You paste and send it yourself, so no Discord login is needed.")
-                    }
-
-                    Label { text: qsTr("Channels to open"); font.weight: Font.DemiBold }
-
-                    Repeater {
-                        model: backend.channels
-                        delegate: RowLayout {
-                            required property var modelData
-                            required property int index
-                            Layout.fillWidth: true
-                            Label { text: modelData.name; font.weight: Font.Medium }
-                            Label {
-                                Layout.fillWidth: true
-                                text: modelData.link
-                                elide: Text.ElideMiddle
-                                opacity: 0.7
-                            }
-                            ToolButton {
-                                icon.name: "list-remove"
-                                text: qsTr("Remove")
-                                display: AbstractButton.IconOnly
-                                onClicked: backend.removeChannel(index)
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        TextField {
-                            id: channelName
-                            Layout.preferredWidth: 160
-                            placeholderText: qsTr("Name, e.g. #clips")
-                        }
-                        TextField {
-                            id: channelLink
-                            Layout.fillWidth: true
-                            placeholderText: qsTr("Paste a channel link")
-                        }
-                        Button {
-                            text: qsTr("Add")
-                            icon.name: "list-add"
-                            enabled: channelLink.text.length > 0
-                            onClicked: {
-                                backend.addChannel(channelName.text, channelLink.text)
-                                channelName.clear()
-                                channelLink.clear()
-                            }
-                        }
-                    }
-
-                    Label {
-                        Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        opacity: 0.7
-                        text: qsTr("In Discord, right-click a channel and choose Copy Link.")
+                        text: qsTr("Rearview never posts anything. Copy file puts the clip on the "
+                                   + "clipboard, Open Discord also brings up the Discord app, and you "
+                                   + "paste it yourself, so no Discord login is needed. Clips over the "
+                                   + "chosen size are re-encoded first.")
                     }
 
                     RowLayout {
