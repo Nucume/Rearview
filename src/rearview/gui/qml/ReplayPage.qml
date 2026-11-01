@@ -43,7 +43,9 @@ Page {
     ScrollView {
         id: scroll
         anchors.fill: parent
-        contentWidth: availableWidth
+        // No contentWidth: availableWidth here. As the Page's only content it
+        // feeds the Page's implicitWidth and makes a binding loop.
+        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
         ColumnLayout {
             width: scroll.availableWidth
