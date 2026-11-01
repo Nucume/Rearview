@@ -36,6 +36,10 @@ log = logging.getLogger(__name__)
 
 VIDEO_SUFFIXES = {".mp4", ".mkv", ".webm", ".flv"}
 
+# Not strftime("%b"): Qt switches Python to the user's locale, and the rest of
+# the window is English.
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
 STATUS_TEXT = {
     "recording": "Recording",
     "paused": "Paused",
@@ -196,7 +200,8 @@ class Backend(QObject):
             elif when.date() == today - timedelta(days=1):
                 group, label = "Yesterday", when.strftime("%H:%M")
             else:
-                group, label = "Earlier", when.strftime("%d %b, %H:%M")
+                month = MONTHS[when.month - 1]
+                group, label = "Earlier", f"{when.day} {month}, {when:%H:%M}"
             clips.append({
                 "path": str(f),
                 "url": QUrl.fromLocalFile(str(f)).toString(),
