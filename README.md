@@ -54,10 +54,15 @@ picks up the Breeze style and Plasma integration.
 
 The Global Shortcuts portal identifies apps by their `.desktop` file. Without
 one installed, Plasma files Rearview's shortcuts under whatever started the
-daemon (your terminal or IDE), so when running from source install it once:
+daemon (your terminal or IDE). GLib also ignores a `.desktop` file whose `Exec`
+program does not exist, so when running from source install Rearview into a
+venv and point a copy of the file at it:
 
 ```sh
-install -Dm644 data/io.github.nucume.Rearview.desktop ~/.local/share/applications/io.github.nucume.Rearview.desktop
+python -m venv --system-site-packages .venv && .venv/bin/pip install --no-deps -e .
+sed "s|^Exec=rearview|Exec=$PWD/.venv/bin/rearview|" data/io.github.nucume.Rearview.desktop \
+  > ~/.local/share/applications/io.github.nucume.Rearview.desktop
+.venv/bin/rearview daemon -v
 ```
 
 Remove that copy again if you later install the package.
