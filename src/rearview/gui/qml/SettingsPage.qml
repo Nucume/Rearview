@@ -106,7 +106,7 @@ Page {
                         textRole: "text"
                         valueRole: "value"
                         model: [
-                            { value: "auto", text: qsTr("Automatic (H.264)") },
+                            { value: "auto", text: qsTr("Automatic") },
                             { value: "h264", text: "H.264" },
                             { value: "hevc", text: "HEVC" },
                             { value: "av1", text: "AV1" }
