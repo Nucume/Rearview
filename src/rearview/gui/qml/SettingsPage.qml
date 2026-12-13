@@ -221,8 +221,9 @@ Page {
                         wrapMode: Text.Wrap
                         text: qsTr("Rearview never posts anything. Copy file puts the clip on the "
                                    + "clipboard, Open Discord also brings up the Discord app, and you "
-                                   + "paste it yourself, so no Discord login is needed. Clips over the "
-                                   + "chosen size are re-encoded first.")
+                                   + "paste it yourself, so no Discord login is needed. With a size chosen, "
+                                   + "clips that are too big or not H.264 are re-encoded first, so "
+                                   + "Discord can preview them.")
                     }
 
                     RowLayout {

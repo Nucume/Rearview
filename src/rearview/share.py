@@ -20,6 +20,12 @@ MIB = 1024 * 1024
 # Opens (or raises) the Discord desktop app; Vesktop handles it too.
 DISCORD_URL = "discord://"
 
+# Video that plays inline in Discord on every client. HEVC and AV1 clips (GPU
+# Screen Recorder picks HEVC for wide screens) are converted even when small.
+PREVIEWABLE_CODECS = {"h264"}
+# Upper bound for clips that only need converting, not shrinking.
+MAX_VIDEO_KBPS = 16000
+
 # Preferred first. h264_nvenc is listed by ffmpeg builds even without an
 # NVIDIA GPU, so failures fall through to the next encoder.
 _ENCODERS: dict[str, list[str]] = {
@@ -53,6 +59,17 @@ def probe_duration(path: Path) -> float:
         raise ShareError(f"could not read the length of {path.name}") from exc
 
 
+def probe_video_codec(path: Path) -> str:
+    """The first video stream's codec name, or "" if ffprobe cannot tell."""
+    result = subprocess.run(
+        [_tool("ffprobe"), "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1",
+         str(path)],
+        capture_output=True, text=True, check=False,
+    )
+    return result.stdout.strip()
+
+
 def available_encoders() -> list[str]:
     result = subprocess.run([_tool("ffmpeg"), "-hide_banner", "-encoders"],
                             capture_output=True, text=True, check=False)
@@ -62,13 +79,20 @@ def available_encoders() -> list[str]:
 
 
 def prepare(src: Path, target_mb: int | None) -> Path:
-    """Return a file no larger than target_mb MiB, re-encoding only if needed."""
+    """Return a file no larger than target_mb MiB that Discord can preview.
+
+    Re-encodes to H.264 when the clip is too big or not H.264. Without a
+    target the original file is returned untouched.
+    """
     src = Path(src)
     if not target_mb:
         return src
     limit = target_mb * MIB
     if src.stat().st_size <= limit:
-        return src
+        codec = probe_video_codec(src)
+        # "" means ffprobe could not read it: nothing to convert then.
+        if not codec or codec in PREVIEWABLE_CODECS:
+            return src
 
     out_dir = cache_dir() / "share"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +110,8 @@ def prepare(src: Path, target_mb: int | None) -> Path:
     budget = 0.92
     for _attempt in range(3):
         audio_kbps = 96 if target_mb <= 25 else 128
-        video_kbps = int(limit * 8 / 1000 / duration * budget - audio_kbps)
+        video_kbps = min(int(limit * 8 / 1000 / duration * budget - audio_kbps),
+                         MAX_VIDEO_KBPS)
         if video_kbps < 150:
             raise ShareError(f"The clip is too long to fit in {target_mb} MB. Save a shorter one.")
         height = 720 if video_kbps < 1500 else 1080 if video_kbps < 8000 else 1440

@@ -337,8 +337,14 @@ class Backend(QObject):
     def _share(self, path: str, target_mb: int, action: str) -> None:
         if self._busy:
             return
-        needs_work = bool(target_mb) and Path(path).stat().st_size > target_mb * share.MIB
-        self._set_busy(True, f"Compressing to {target_mb} MB…" if needs_work else "")
+        if not target_mb:
+            text = ""
+        elif Path(path).stat().st_size > target_mb * share.MIB:
+            text = f"Compressing to {target_mb} MB…"
+        else:
+            # Under the size, but may still need converting to H.264.
+            text = "Preparing the clip…"
+        self._set_busy(True, text)
 
         def work() -> None:
             try:

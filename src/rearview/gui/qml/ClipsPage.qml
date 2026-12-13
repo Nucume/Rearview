@@ -244,7 +244,7 @@ Page {
                                 wrapMode: Text.Wrap
                                 opacity: 0.7
                                 text: qsTr("Nothing is sent for you: paste into Discord and press Enter yourself. "
-                                           + "Clips over the size are re-encoded first.")
+                                           + "With a size chosen, big or non-H.264 clips are re-encoded first.")
                             }
 
                             RowLayout {

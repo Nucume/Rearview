@@ -38,8 +38,10 @@ native Qt Quick window with a tray icon.
   clipboard and brings up the Discord app; you paste and press Enter yourself, so
   there is no Discord login, bot or webhook. *Copy file* only copies, *Open with…*
   asks the desktop for an app, and on KDE Plasma *Share…* opens the system share
-  menu (KDE Connect, Bluetooth, email, Nextcloud…). Clips over the chosen size are
-  re-encoded with ffmpeg first (20 MB for free accounts, 50 MB for Nitro Basic).
+  menu (KDE Connect, Bluetooth, email, Nextcloud…). With a size chosen (20 MB
+  for free accounts, 50 MB for Nitro Basic), clips that are too big or not H.264 are
+  re-encoded with ffmpeg first, so Discord can preview them; *Original* sends the
+  file as it is.
 
 ## Requirements
 
