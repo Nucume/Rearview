@@ -45,6 +45,17 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.1" date="2026-12-13" type="development">
+      <description>
+        <p>Cleaner window layout.</p>
+        <ul>
+          <li>Even spacing and the same page header on every page, also in the AppImage</li>
+          <li>Centred messages when there are no clips or none is selected</li>
+          <li>The Replay page says why saving is disabled while paused and shows each shortcut</li>
+          <li>Shortcuts are written as Ctrl+Shift+F9</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-13" type="development">
       <description>
         <p>First public beta.</p>
