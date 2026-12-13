@@ -54,7 +54,7 @@ native Qt Quick window with a tray icon.
 
 ```sh
 sudo pacman -S --needed python pyside6 qt6-multimedia python-dbus-fast gpu-screen-recorder ffmpeg
-git clone https://github.com/Nucume/RearviewPR.git && cd RearviewPR
+git clone https://github.com/Nucume/Rearview.git && cd Rearview
 PYTHONPATH=src python -m rearview          # opens the window and starts the daemon
 ```
 

@@ -1,8 +1,8 @@
 # Maintainer: Nucume
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds Rearview from this checkout (the repository is private for now, so
-# there is no source URL). From the repository root:
+# Builds Rearview from this checkout, so there is no source array; an AUR
+# package would download the tagged release instead. From the repository root:
 #   cd packaging/arch && makepkg -si
 
 pkgname=rearview
@@ -10,7 +10,7 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Instant replay for Linux, built on GPU Screen Recorder"
 arch=('any')
-url="https://github.com/Nucume/RearviewPR"
+url="https://github.com/Nucume/Rearview"
 license=('GPL-3.0-or-later')
 depends=('python' 'pyside6' 'python-dbus-fast' 'gpu-screen-recorder' 'ffmpeg'
          'qt6-multimedia' 'xdg-desktop-portal')

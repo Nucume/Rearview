@@ -19,7 +19,27 @@
     </ul>
   </description>
   <launchable type="desktop-id">io.github.nucume.Rearview.desktop</launchable>
-  <url type="homepage">https://github.com/Nucume/RearviewPR</url>
+  <url type="homepage">https://github.com/Nucume/Rearview</url>
+  <url type="bugtracker">https://github.com/Nucume/Rearview/issues</url>
+  <url type="vcs-browser">https://github.com/Nucume/Rearview</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Browse, preview and share your clips</caption>
+      <image type="source" width="1040" height="720">https://raw.githubusercontent.com/Nucume/Rearview/main/docs/screenshots/clips.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The replay buffer and save buttons</caption>
+      <image type="source" width="1040" height="720">https://raw.githubusercontent.com/Nucume/Rearview/main/docs/screenshots/replay.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Share a clip through the desktop's share menu</caption>
+      <image type="source" width="1040" height="720">https://raw.githubusercontent.com/Nucume/Rearview/main/docs/screenshots/share.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Capture settings</caption>
+      <image type="source" width="1040" height="720">https://raw.githubusercontent.com/Nucume/Rearview/main/docs/screenshots/settings.png</image>
+    </screenshot>
+  </screenshots>
   <developer id="io.github.nucume">
     <name>Nucume</name>
   </developer>

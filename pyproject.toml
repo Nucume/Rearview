@@ -32,7 +32,7 @@ dev = ["pytest>=8", "ruff>=0.6"]
 rearview = "rearview.cli:main"
 
 [project.urls]
-Repository = "https://github.com/Nucume/RearviewPR"
+Repository = "https://github.com/Nucume/Rearview"
 
 [tool.setuptools.packages.find]
 where = ["src"]
