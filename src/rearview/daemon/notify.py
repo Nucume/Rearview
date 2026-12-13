@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import logging
 import subprocess
-import sys
 from pathlib import Path
 
 from dbus_fast import Message, MessageType, Variant
 from dbus_fast.aio import MessageBus
 
 from .. import APP_ID
+from ..integration import self_command
 from .dbus_util import CallError, add_match, call
 
 log = logging.getLogger(__name__)
@@ -66,7 +66,7 @@ class Notifier:
             nid, key = msg.body
             path = self._clips.pop(nid, None)
             if path and key == "default":
-                subprocess.Popen([sys.executable, "-m", "rearview", "--show-clip", path],
+                subprocess.Popen([*self_command(), "--show-clip", path],
                                  start_new_session=True)
         elif msg.member == "NotificationClosed":
             self._clips.pop(msg.body[0], None)

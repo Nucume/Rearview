@@ -55,6 +55,11 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(name)s %(levelname)s: %(message)s",
     )
 
+    from .integration import integrate_appimage
+
+    if args.command in (None, "daemon"):
+        integrate_appimage()
+
     if args.command == "daemon":
         from .daemon.main import run_daemon
 

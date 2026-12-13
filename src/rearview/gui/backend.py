@@ -7,7 +7,6 @@ import json
 import logging
 import os
 import subprocess
-import sys
 import threading
 import time
 from datetime import date, datetime, timedelta
@@ -31,6 +30,7 @@ from PySide6.QtGui import QDesktopServices, QGuiApplication
 from .. import share, trash
 from ..config import Config, cache_dir
 from ..dbus_api import BUS_NAME, INTERFACE, OBJECT_PATH
+from ..integration import self_command
 
 log = logging.getLogger(__name__)
 
@@ -128,7 +128,7 @@ class Backend(QObject):
         log_path = cache_dir() / "daemon.log"
         log_path.parent.mkdir(parents=True, exist_ok=True)
         with open(log_path, "ab") as log_file:
-            subprocess.Popen([sys.executable, "-m", "rearview", "daemon"],
+            subprocess.Popen([*self_command(), "daemon"],
                              stdout=log_file, stderr=log_file, start_new_session=True)
         log.info("started the daemon, logging to %s", log_path)
 
