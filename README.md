@@ -10,7 +10,8 @@ graphics card, so it costs almost no performance. Rearview adds the parts around
 global shortcuts, notifications, a clip browser and Discord-friendly sharing, in a
 native Qt Quick window with a tray icon.
 
-> **Status:** early development (0.1). Expect rough edges.
+> **Status:** public beta (0.2). Tested on KDE Plasma 6 (Wayland) with an NVIDIA GPU;
+> other desktops and GPUs should work but are untested. Expect rough edges.
 
 ![The Clips page: a list of saved replays, a preview and the Share box](docs/screenshots/clips.png)
 
@@ -80,11 +81,20 @@ Remove that copy again if you later install the package.
 
 ## Install
 
-- **Arch / CachyOS:** `cd packaging/arch && makepkg -si` builds a package from your checkout.
-  Then optionally `systemctl --user enable --now rearview.service` to start the
-  replay buffer with your session.
-- **AppImage:** `packaging/appimage/build-appimage.sh` (draft). GPU Screen Recorder
-  still has to be installed from your distribution.
+First install **GPU Screen Recorder** and **ffmpeg** from your distribution;
+Rearview drives them but does not bundle them.
+
+- **AppImage:** download `Rearview-x86_64.AppImage` from the
+  [Releases](https://github.com/Nucume/Rearview/releases), `chmod +x` it and run it.
+  On first start it adds itself to your app menu (needed for the shortcuts portal),
+  and the entry follows the file if you move it. It uses Qt's own style and has no
+  KDE share menu; the other share buttons work.
+- **Arch / CachyOS:** the release has a ready package (`sudo pacman -U rearview-*.pkg.tar.zst`),
+  or `cd packaging/arch && makepkg -si` builds one from your checkout. Then optionally
+  `systemctl --user enable --now rearview.service` to start the replay buffer with
+  your session.
+- **Build the AppImage yourself:** `packaging/appimage/build-appimage.sh` (see the
+  notes at the top of the script).
 
 ## Shortcuts
 
@@ -123,7 +133,8 @@ ruff check src tests
 - [ ] Trim clips before sharing
 - [ ] Auto-save on loud moments (mic or game audio spike)
 - [ ] Thumbnails in the clip list
-- [ ] AUR package and a tested AppImage
+- [x] A tested AppImage
+- [ ] AUR package
 
 ## Licence
 

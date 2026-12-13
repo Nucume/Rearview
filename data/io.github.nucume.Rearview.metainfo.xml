@@ -45,6 +45,19 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-13" type="development">
+      <description>
+        <p>First public beta.</p>
+        <ul>
+          <li>Share menu: copy the file, open Discord, open with another app, or the KDE share menu</li>
+          <li>Size presets now also convert HEVC and AV1 clips to H.264 so Discord can preview them</li>
+          <li>Undo after moving a clip to the trash</li>
+          <li>Clips saved in the same second are kept as name_2, name_3 and so on</li>
+          <li>AppImage that registers its own shortcuts and desktop entry</li>
+          <li>Default shortcuts are Ctrl+Shift+F9 to F12</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-01">
       <description>
         <p>First development version.</p>

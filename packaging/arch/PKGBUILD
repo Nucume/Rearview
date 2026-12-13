@@ -6,7 +6,7 @@
 #   cd packaging/arch && makepkg -si
 
 pkgname=rearview
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Instant replay for Linux, built on GPU Screen Recorder"
 arch=('any')
