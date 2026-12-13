@@ -1,3 +1,5 @@
+<img src="src/rearview/data/io.github.nucume.Rearview.svg" alt="" width="96" align="right">
+
 # Rearview
 
 Instant replay for Linux. Rearview keeps the last few minutes of your screen in

@@ -45,6 +45,11 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-13" type="development">
+      <description>
+        <p>New app icon: a VCR display glowing with the rewind sign.</p>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-13" type="development">
       <description>
         <p>Cleaner window layout.</p>
