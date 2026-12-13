@@ -7,10 +7,13 @@ Pane {
     id: root
     property string kind: "info"
     property string message: ""
+    property string actionText: ""
+    signal actionTriggered()
 
-    function show(newKind, newMessage) {
+    function show(newKind, newMessage, newActionText) {
         kind = newKind
         message = newMessage
+        actionText = newActionText || ""
         hideTimer.restart()
     }
 
@@ -27,7 +30,7 @@ Pane {
 
     Timer {
         id: hideTimer
-        interval: root.kind === "error" ? 12000 : 6000
+        interval: root.kind === "error" ? 12000 : root.actionText.length > 0 ? 10000 : 6000
         onTriggered: root.message = ""
     }
 
@@ -39,6 +42,14 @@ Pane {
             Layout.fillWidth: true
             text: root.message
             wrapMode: Text.Wrap
+        }
+        Button {
+            visible: root.actionText.length > 0
+            text: root.actionText
+            onClicked: {
+                root.message = ""
+                root.actionTriggered()
+            }
         }
         ToolButton {
             icon.name: "window-close"

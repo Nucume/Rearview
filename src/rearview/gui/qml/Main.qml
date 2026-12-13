@@ -30,6 +30,9 @@ ApplicationWindow {
         function onMessage(kind, text) {
             banner.show(kind, text)
         }
+        function onClipTrashed(name) {
+            banner.show("info", qsTr("Moved %1 to the trash.").arg(name), qsTr("Undo"))
+        }
     }
 
     RowLayout {
@@ -79,6 +82,7 @@ ApplicationWindow {
 
             MessageBanner {
                 id: banner
+                onActionTriggered: backend.undoTrash()
                 Layout.fillWidth: true
             }
 

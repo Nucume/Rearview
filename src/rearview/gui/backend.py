@@ -28,7 +28,7 @@ from PySide6.QtCore import (
 from PySide6.QtDBus import QDBus, QDBusConnection, QDBusMessage, QDBusUnixFileDescriptor
 from PySide6.QtGui import QDesktopServices, QGuiApplication
 
-from .. import share
+from .. import share, trash
 from ..config import Config, cache_dir
 from ..dbus_api import BUS_NAME, INTERFACE, OBJECT_PATH
 
@@ -68,6 +68,7 @@ class Backend(QObject):
     trayChanged = Signal()
     message = Signal(str, str)  # kind ("positive", "error", "info"), text
     showClipRequested = Signal(str)
+    clipTrashed = Signal(str)  # file name, offered with an Undo
     shareReady = Signal(str)  # file URL for the desktop's share menu
     _shareDone = Signal(bool, str, str)  # ok, result or error, action
 
@@ -80,6 +81,7 @@ class Backend(QObject):
         self._busy_text = ""
         self._tray = False
         self._spawned_at = 0.0
+        self._last_trashed = ""
         self._bus = QDBusConnection.sessionBus()
 
         self._watcher = QFileSystemWatcher(self)
@@ -297,9 +299,29 @@ class Backend(QObject):
     def trashClip(self, path: str) -> None:
         result = QFile.moveToTrash(path)
         ok = result[0] if isinstance(result, tuple) else bool(result)
-        if not ok:
+        if ok:
+            self._last_trashed = path
+            self.clipTrashed.emit(Path(path).name)
+        else:
             self.message.emit("error", f"Could not move {Path(path).name} to the trash.")
         self.refreshClips()
+
+    @Slot()
+    def undoTrash(self) -> None:
+        path, self._last_trashed = self._last_trashed, ""
+        if not path:
+            return
+        try:
+            restored = trash.restore(Path(path))
+        except OSError as exc:
+            log.warning("could not restore %s: %s", path, exc)
+            restored = False
+        if restored:
+            self.refreshClips()
+            self.showClipRequested.emit(path)
+        else:
+            self.message.emit("error", f"Could not put {Path(path).name} back. "
+                                       "It is still in the trash.")
 
     @Slot(str, str)
     def showMessage(self, kind: str, text: str) -> None:
