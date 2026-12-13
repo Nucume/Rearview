@@ -8,16 +8,8 @@ Page {
     id: page
     readonly property var cfg: backend.config
 
-    header: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            Label {
-                text: qsTr("Settings")
-                font.pixelSize: 20
-                font.weight: Font.DemiBold
-            }
-        }
+    header: PageHeader {
+        title: qsTr("Settings")
     }
 
     ColumnLayout {
@@ -179,13 +171,13 @@ Page {
                         columnSpacing: 16
                         rowSpacing: 8
                         Label { text: qsTr("Save last 30 s:"); Layout.alignment: Qt.AlignRight }
-                        Label { text: page.cfg.hotkeys.save_30; font.family: "monospace" }
+                        Label { text: backend.keyLabel(page.cfg.hotkeys.save_30) }
                         Label { text: qsTr("Save last 1 min:"); Layout.alignment: Qt.AlignRight }
-                        Label { text: page.cfg.hotkeys.save_60; font.family: "monospace" }
+                        Label { text: backend.keyLabel(page.cfg.hotkeys.save_60) }
                         Label { text: qsTr("Save whole buffer:"); Layout.alignment: Qt.AlignRight }
-                        Label { text: page.cfg.hotkeys.save_full; font.family: "monospace" }
+                        Label { text: backend.keyLabel(page.cfg.hotkeys.save_full) }
                         Label { text: qsTr("Pause or resume:"); Layout.alignment: Qt.AlignRight }
-                        Label { text: page.cfg.hotkeys.toggle_pause; font.family: "monospace" }
+                        Label { text: backend.keyLabel(page.cfg.hotkeys.toggle_pause) }
                     }
 
                     Label {

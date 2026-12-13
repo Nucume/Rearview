@@ -323,6 +323,12 @@ class Backend(QObject):
             self.message.emit("error", f"Could not put {Path(path).name} back. "
                                        "It is still in the trash.")
 
+    @Slot(str, result=str)
+    def keyLabel(self, key: str) -> str:
+        """CTRL+SHIFT+F9 -> Ctrl+Shift+F9, as desktops write shortcuts."""
+        return "+".join(part if len(part) <= 1 or part[1:].isdigit() else part.capitalize()
+                        for part in key.split("+"))
+
     @Slot(str, str)
     def showMessage(self, kind: str, text: str) -> None:
         self.message.emit(kind, text)

@@ -42,11 +42,11 @@ ApplicationWindow {
         Pane {
             Layout.fillHeight: true
             Layout.preferredWidth: 184
-            padding: 6
+            padding: 8
 
             ColumnLayout {
                 anchors.fill: parent
-                spacing: 2
+                spacing: 4
 
                 Repeater {
                     model: [
@@ -58,6 +58,9 @@ ApplicationWindow {
                         required property var modelData
                         required property int index
                         Layout.fillWidth: true
+                        topPadding: 9
+                        bottomPadding: 9
+                        leftPadding: 12
                         text: modelData.label
                         icon.name: modelData.icon
                         highlighted: pages.currentIndex === index
@@ -92,6 +95,7 @@ ApplicationWindow {
                 Layout.fillHeight: true
 
                 ReplayPage {
+                    onShowAllClips: pages.currentIndex = 1
                     onOpenClip: function (path) {
                         pages.currentIndex = 1
                         clipsPage.selectPath(path)
