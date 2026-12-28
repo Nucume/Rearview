@@ -1,6 +1,5 @@
-<img src="src/rearview/data/io.github.nucume.Rearview.svg" alt="" width="96" align="right">
-
-# Rearview
+<p align="center"><img src="src/rearview/data/io.github.nucume.Rearview.svg" width="112" alt=""></p>
+<h1 align="center">Rearview</h1>
 
 Instant replay for Linux. Rearview keeps the last few minutes of your screen in
 memory, and when something funny happens you press a shortcut and keep it,
